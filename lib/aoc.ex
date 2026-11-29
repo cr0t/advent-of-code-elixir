@@ -9,7 +9,17 @@ defmodule AoC do
     end
   end
 
-  # Runs the solution right after it compiles, so files need no footer.
-  def __after_compile__(env, _bytecode),
-    do: AoC.Runner.run(env.module, env.file)
+  # Runs the solution right after it compiles, but only when the file is the
+  # script given to `elixir` because editors also compile solutions, but they
+  # must not run them.
+  def __after_compile__(env, _bytecode) do
+    if main_script?(env.file), do: AoC.Runner.run(env.module, env.file)
+  end
+
+  # `elixir 2015/01.exs` -> plain arguments contain "2015/01.exs"
+  defp main_script?(file) do
+    :init.get_plain_arguments()
+    |> Enum.map(&Path.expand(to_string(&1)))
+    |> Enum.member?(Path.expand(file))
+  end
 end
